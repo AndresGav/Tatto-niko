@@ -1,0 +1,107 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-display: var(--font-grenze);
+  --font-sans: var(--font-familjen);
+}
+
+/* Papel de calco, tinta negra y el violeta del papel hectográfico. */
+@theme {
+  --color-paper: #e9ebf0;
+  --color-ink: #15131c;
+  --color-stencil: #4a2fc4;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 3.5rem;
+  }
+
+  body {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+  }
+
+  :focus-visible {
+    outline: 3px solid currentColor;
+    outline-offset: 3px;
+  }
+
+  ::selection {
+    background: var(--color-stencil);
+    color: var(--color-paper);
+  }
+}
+
+@layer components {
+  .heading {
+    font-family: var(--font-display);
+    font-size: clamp(3.25rem, 8vw, 7rem);
+    font-weight: 600;
+    line-height: 0.88;
+    text-wrap: balance;
+  }
+
+  .button {
+    display: inline-flex;
+    min-height: 3rem;
+    align-items: center;
+    padding-inline: 1.5rem;
+    font-size: 1.125rem;
+    font-weight: 600;
+    transition:
+      background-color 200ms,
+      color 200ms;
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    font-weight: 600;
+  }
+
+  .field :is(input, textarea, select) {
+    width: 100%;
+    min-height: 3rem;
+    border-bottom: 2px solid currentColor;
+    padding-block: 0.5rem;
+    font-size: 1.125rem;
+    font-weight: 400;
+  }
+
+  .field option {
+    color: var(--color-ink);
+  }
+
+  /* Letras huecas, como en la plantilla. */
+  .stencil-text {
+    color: var(--color-paper);
+    -webkit-text-stroke: 5px var(--color-stencil);
+    /* El relleno tapa los trazos que se cruzan dentro de cada letra. */
+    paint-order: stroke fill;
+  }
+
+  .draw-line {
+    stroke-dasharray: 1;
+    animation: draw 1.4s cubic-bezier(0.65, 0, 0.35, 1) backwards;
+  }
+}
+
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .draw-line {
+    animation: none;
+  }
+}
