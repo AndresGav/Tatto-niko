@@ -16,6 +16,7 @@ Abre http://localhost:3000. Otros comandos: `npm run build`, `npm start`, `npm r
 | Ruta | Contenido |
 | --- | --- |
 | `src/config/site.ts` | WhatsApp, Instagram, dirección, menú y pasos del proceso |
+| `src/config/whatsapp.ts` | Texto del mensaje de cita |
 | `src/art/` | Dibujos en SVG, definidos como datos |
 | `src/machine/` | Máquina de tatuar 3D y recorrido de la aguja |
 | `src/components/` | Secciones de la página |
@@ -34,5 +35,4 @@ Con la opción de "reducir movimiento" del sistema, los dibujos aparecen ya term
 
 ## Pendiente
 
-- Añadir el número de WhatsApp en `site.ts` (el formulario está desactivado hasta entonces).
 - Sustituir los diseños de `src/art/flash.ts` por trabajos reales del estudio.
