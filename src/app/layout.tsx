@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Familjen_Grotesk, Grenze_Gotisch } from "next/font/google";
 import { site } from "@/config/site";
 import "./globals.css";
@@ -10,6 +10,8 @@ export const metadata: Metadata = {
   title: site.title,
   description: site.description,
 };
+
+export const viewport: Viewport = { themeColor: "#0b0b0c", colorScheme: "dark" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (

@@ -1,4 +1,4 @@
-import { bloom } from "@/art/flash";
+import { moth } from "@/art/moth";
 import { steps } from "@/config/site";
 import { Inked } from "./inked";
 
@@ -10,15 +10,15 @@ export function Process() {
     >
       <div className="self-start md:sticky md:top-28">
         <h2 className="heading">De la idea a la piel</h2>
-        <Inked art={bloom} className="mt-10 hidden aspect-square w-[min(30vw,55svh)] md:block" />
+        <Inked art={moth} className="mt-10 hidden aspect-[524/400] w-[min(36vw,70svh)] md:block" />
       </div>
       <ol className="flex flex-col">
         {steps.map((step, index) => (
           <li
             key={step.title}
-            className="grid grid-cols-[4rem_1fr] border-t-2 border-ink py-8 md:grid-cols-[7rem_1fr] md:py-12"
+            className="grid grid-cols-[4rem_1fr] border-t border-bone/30 py-8 md:grid-cols-[7rem_1fr] md:py-12"
           >
-            <span aria-hidden="true" className="font-display text-6xl leading-none font-semibold text-stencil md:text-8xl">
+            <span aria-hidden="true" className="font-display text-6xl leading-none font-semibold text-blood md:text-8xl">
               {index + 1}
             </span>
             <div>

@@ -5,22 +5,26 @@
   --font-sans: var(--font-familjen);
 }
 
-/* Papel de calco, tinta negra y el violeta del papel hectográfico. */
+/* Estudio a oscuras: la tinta es hueso y el violeta solo aparece en los bocetos.
+   El rojo es para botones y detalles; sobre negro no alcanza para texto pequeño. */
 @theme {
-  --color-paper: #e9ebf0;
-  --color-ink: #15131c;
-  --color-stencil: #4a2fc4;
+  --color-night: #0b0b0c;
+  --color-coal: #151417;
+  --color-bone: #ede6d9;
+  --color-blood: #b3202a;
+  --color-stencil: #7f68e8;
 }
 
 @layer base {
   html {
+    color-scheme: dark;
     scroll-behavior: smooth;
     scroll-padding-top: 3.5rem;
   }
 
   body {
-    background: var(--color-paper);
-    color: var(--color-ink);
+    background: var(--color-night);
+    color: var(--color-bone);
     font-family: var(--font-sans);
   }
 
@@ -30,8 +34,8 @@
   }
 
   ::selection {
-    background: var(--color-stencil);
-    color: var(--color-paper);
+    background: var(--color-blood);
+    color: var(--color-bone);
   }
 }
 
@@ -73,35 +77,48 @@
   }
 
   .field option {
-    color: var(--color-ink);
+    background: var(--color-coal);
+    color: var(--color-bone);
   }
 
-  /* Letras huecas, como en la plantilla. */
+  /* El cable de la máquina se pierde en la oscuridad. */
+  .machine > * {
+    mask-image: linear-gradient(to right, transparent 1%, #000 14%);
+  }
+
+  /* Letras huecas, como en la plantilla. El relleno tapa los trazos que se
+     cruzan dentro de cada letra. */
   .stencil-text {
-    color: var(--color-paper);
+    color: var(--color-night);
     -webkit-text-stroke: 5px var(--color-stencil);
-    /* El relleno tapa los trazos que se cruzan dentro de cada letra. */
     paint-order: stroke fill;
   }
 
-  .draw-line {
-    stroke-dasharray: 1;
-    animation: draw 1.4s cubic-bezier(0.65, 0, 0.35, 1) backwards;
+  /* Letras entintadas: el borde del color del fondo borra la plantilla. */
+  .ink-text {
+    color: var(--color-bone);
+    -webkit-text-stroke: 8px var(--color-night);
+    paint-order: stroke fill;
   }
 }
 
-@keyframes draw {
-  from {
-    stroke-dashoffset: 1;
+/* La tinta empieza oculta y tattoo-stage.tsx la va descubriendo. */
+@media (prefers-reduced-motion: no-preference) {
+  .tattoo-step {
+    visibility: hidden;
+  }
+
+  .ink-text {
+    clip-path: inset(0 100% 0 0);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
+  [data-stencil] {
+    visibility: hidden;
   }
 
-  .draw-line {
-    animation: none;
+  html {
+    scroll-behavior: auto;
   }
 }

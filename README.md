@@ -1,6 +1,6 @@
 # Niko · Estudio de tatuaje
 
-Sitio web hecho con Next.js (App Router), TypeScript, Tailwind CSS 4 y Motion.
+Sitio web hecho con Next.js (App Router), TypeScript, Tailwind CSS 4, Motion y Three.js.
 
 ## Empezar
 
@@ -17,16 +17,19 @@ Abre http://localhost:3000. Otros comandos: `npm run build`, `npm start`, `npm r
 | --- | --- |
 | `src/config/site.ts` | WhatsApp, Instagram, dirección, menú y pasos del proceso |
 | `src/art/` | Dibujos en SVG, definidos como datos |
+| `src/machine/` | Máquina de tatuar 3D y recorrido de la aguja |
 | `src/components/` | Secciones de la página |
 | `src/app/globals.css` | Colores, tipografías y estilos compartidos |
 
 ## Animaciones
 
-- `components/hero.tsx`: el scroll convierte la plantilla violeta en tinta negra.
-- `components/inked.tsx`: el mismo efecto al entrar en pantalla. Se usa con `<Inked art={...} />`.
-- `.draw-line` en `globals.css`: traza las líneas de un dibujo al cargar.
+- `components/tattoo-stage.tsx`: lleva la máquina de tatuar por las secciones con `data-scene` y entinta sus dibujos según el scroll. Al subir, la tinta se deshace.
+- `components/hero.tsx` y `from-scratch.tsx`: las dos escenas, el koi sobre su boceto y el crisantemo desde cero.
+- `art/koi.ts` y `art/chrysanthemum.ts`: los dibujos y el orden en que se tatúan.
+- `machine/machine.ts`: el modelo 3D (Three.js). Solo se descarga en pantallas grandes con ratón. En celulares se usa `machine/machine.webp`, una imagen del mismo modelo. Si cambias el modelo, vuelve a generarla en http://localhost:3000/taller (esa página solo existe en desarrollo).
+- `components/inked.tsx`: plantilla que pasa a tinta al entrar en pantalla. Se usa con `<Inked art={...} />`.
 
-Todas respetan la opción de "reducir movimiento" del sistema.
+Con la opción de "reducir movimiento" del sistema, los dibujos aparecen ya terminados y sin máquina.
 
 ## Pendiente
 
