@@ -9,14 +9,15 @@ type Item = {
   at: (t: number) => { x: number; y: number };
 };
 
-/** Cuánto pesa mover la aguja en el aire frente a trazar la misma distancia. */
-const HOP = 0.35;
+/** Cuánto tarda mover la aguja en el aire frente a trazar la misma distancia. */
+const HOP = 0.9;
 /** Las pasadas de sombra cubren mucho en poco recorrido: van más lentas. */
 const SWEEP = 2.2;
 
-function traceItem(step: SVGPathElement, trace: SVGPathElement): Item & { length: number } {
+function traceItem(step: SVGGElement, trace: SVGPathElement): Item & { length: number } {
   const length = trace.getTotalLength();
-  const sweep = trace !== step;
+  const width = Number(trace.getAttribute("stroke-width"));
+  const sweep = width > 0;
   const mask = step.getAttribute("mask");
   const stencil = step.parentElement!.querySelector<SVGPathElement>("[data-stencil]");
   trace.style.strokeDasharray = `${length} ${length + 1}`;
@@ -35,7 +36,7 @@ function traceItem(step: SVGPathElement, trace: SVGPathElement): Item & { length
       const point = trace.getPointAtLength(length * t);
       if (sweep && t > 0 && t < 1) {
         // Vaivén de la mano al sombrear.
-        const swing = Math.sin(t * length * 0.22) * Number(trace.getAttribute("stroke-width")) * 0.28;
+        const swing = Math.sin((t * length * 5) / width) * width * 0.15;
         point.x += swing * 0.6;
         point.y += swing;
       }
@@ -56,7 +57,7 @@ function wordItem(word: HTMLElement): Item {
       const box = word.getBoundingClientRect();
       return {
         x: box.left + box.width * t,
-        y: box.top + box.height * (0.55 + 0.33 * Math.sin(t * Math.PI * 16)),
+        y: box.top + box.height * (0.55 + 0.33 * Math.sin(t * Math.PI * 8)),
       };
     },
   };
@@ -64,7 +65,7 @@ function wordItem(word: HTMLElement): Item {
 
 /** Línea de tiempo de una sección: sus trazos, en orden, y los saltos entre ellos. */
 export function createScene(section: HTMLElement) {
-  const steps = [...section.querySelectorAll<SVGPathElement>("[data-step]")].sort(
+  const steps = [...section.querySelectorAll<SVGGElement>("[data-step]")].sort(
     (a, b) => Number(a.dataset.step) - Number(b.dataset.step),
   );
   const items: Item[] = [];
@@ -72,7 +73,8 @@ export function createScene(section: HTMLElement) {
   let previous: SVGPoint | undefined;
   for (const step of steps) {
     const trace =
-      step.ownerSVGElement!.querySelector<SVGPathElement>(`[data-trace="${step.dataset.step}"]`) ?? step;
+      step.ownerSVGElement!.querySelector<SVGPathElement>(`[data-trace="${step.dataset.step}"]`) ??
+      step.querySelector("path")!;
     const { length, ...item } = traceItem(step, trace);
     const start = trace.getPointAtLength(0);
     if (previous) clock += Math.hypot(start.x - previous.x, start.y - previous.y) * HOP;

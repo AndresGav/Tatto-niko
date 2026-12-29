@@ -24,6 +24,7 @@ Abre http://localhost:3000. Otros comandos: `npm run build`, `npm start`, `npm r
 ## Animaciones
 
 - `components/tattoo-stage.tsx`: lleva la máquina de tatuar por las secciones con `data-scene` y entinta sus dibujos según el scroll. Al subir, la tinta se deshace.
+- El scroll marca hasta dónde llegar y la máquina avanza a un ritmo máximo (`PACE` en `tattoo-stage.tsx`). Lo que ya salió de la pantalla se completa solo.
 - `components/hero.tsx` y `from-scratch.tsx`: las dos escenas, el koi sobre su boceto y el crisantemo desde cero.
 - `art/koi.ts` y `art/chrysanthemum.ts`: los dibujos y el orden en que se tatúan.
 - `machine/machine.ts`: el modelo 3D (Three.js). Solo se descarga en pantallas grandes con ratón. En celulares se usa `machine/machine.webp`, una imagen del mismo modelo. Si cambias el modelo, vuelve a generarla en http://localhost:3000/taller (esa página solo existe en desarrollo).

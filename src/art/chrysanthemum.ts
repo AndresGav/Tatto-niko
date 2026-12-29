@@ -3,22 +3,16 @@ import { compose, curve, polar, xy, type Point, type Step } from "./tattoo";
 const center: Point = [250, 235];
 
 /** Pétalo alargado con punta, girado `deg` y un poco curvado por `lean`. */
-function petal(deg: number, inner: number, outer: number, width: number, lean: number): Step[] {
+function petal(deg: number, inner: number, outer: number, width: number, lean: number) {
   const at = (along: number, across: number): Point => {
     const radius = inner + (outer - inner) * along;
     const p = polar(center, deg + lean * along * along, radius);
     return polar(p, deg + lean * along + 90, across * width);
   };
-  return [
-    {
-      d: `M${xy(at(0, -0.35))}C${xy(at(0.3, -1.05))} ${xy(at(0.72, -1.15))} ${xy(at(1, 0))}C${xy(at(0.72, 1.15))} ${xy(at(0.3, 1.05))} ${xy(at(0, 0.35))}`,
-      width: 2.5,
-      opaque: true,
-    },
-  ];
+  return `M${xy(at(0, -0.35))}C${xy(at(0.3, -1.05))} ${xy(at(0.72, -1.15))} ${xy(at(1, 0))}C${xy(at(0.72, 1.15))} ${xy(at(0.3, 1.05))} ${xy(at(0, 0.35))}`;
 }
 
-/** Nervadura del pétalo, para la pasada de sombra. */
+/** Nervadura del pétalo. */
 function vein(deg: number, inner: number, outer: number, lean: number) {
   const at = (along: number) => polar(center, deg + lean * along * along, inner + (outer - inner) * along);
   return curve([at(0.5), at(0.65), at(0.82)]);
@@ -35,8 +29,9 @@ const layers = [
   angles: Array.from({ length: layer.count }, (_, i) => layer.offset + (360 / layer.count) * i),
 }));
 
+/** Una vuelta completa, con un poco de más para cerrar el último pétalo. */
 const ring = (radius: number) =>
-  curve(Array.from({ length: 13 }, (_, i) => polar(center, i * 30, radius)));
+  curve(Array.from({ length: 14 }, (_, i) => polar(center, i * 30 - 90, radius)));
 
 /** Hoja lobulada, rellena, con la nervadura hueca. */
 function leaf(root: Point, deg: number, size: number): Step[] {
@@ -57,9 +52,13 @@ function leaf(root: Point, deg: number, size: number): Step[] {
   ];
 }
 
-const [outer, fourth, third, second, heart] = layers.map((layer) =>
-  layer.angles.flatMap((deg) => petal(deg, layer.inner, layer.outer, layer.width, layer.lean)),
-);
+/* Cada corona se tatúa en una sola vuelta de la aguja, para que el movimiento se entienda. */
+const [outer, fourth, third, second, heart] = layers.map(({ angles, inner, outer: reach, width, lean }): Step[] => {
+  const [first, ...more] = angles.map((deg) => petal(deg, inner, reach, width, lean) + vein(deg, inner, reach, lean));
+  return [
+    { d: first, more, width: 2.4, opaque: true, sweep: { d: ring((inner + reach) / 2), width: (reach - inner) * 1.35 } },
+  ];
+});
 
 /** Crisantemo que la máquina dibuja desde cero. */
 export const chrysanthemum = compose(
@@ -72,11 +71,6 @@ export const chrysanthemum = compose(
     third,
     second,
     heart,
-    veins: layers.slice(0, 4).map((layer) => ({
-      d: layer.angles.map((deg) => vein(deg, layer.inner, layer.outer, layer.lean)).join(""),
-      width: 1.5,
-      sweep: { d: ring((layer.inner + layer.outer * 2) / 3), width: 80 },
-    })).reverse(),
   },
-  ["heart", "second", "third", "fourth", "outer", "veins", "leaves"],
+  ["heart", "second", "third", "fourth", "outer", "leaves"],
 );

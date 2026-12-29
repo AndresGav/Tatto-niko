@@ -20,32 +20,37 @@ export function TattooDrawing({ art, stencil = false, className = "" }: Props) {
       className={`text-bone ${className}`}
     >
       {art.steps.map((step, index) => {
+        const position = turn.get(index)!;
+        const ready = position < art.ready;
         const mask = `${art.id}-${index}`;
         return (
           <g key={index}>
-            {step.opaque && <path d={step.d} fill="var(--color-night)" />}
-            {stencil && (
+            {step.opaque && !step.more && <path d={step.d} fill="var(--color-night)" />}
+            {stencil && !ready && (
               <path data-stencil d={step.d} stroke="var(--color-stencil)" strokeWidth={(step.width ?? 1.8) * 0.6} />
             )}
-            {step.sweep && (
+            {step.sweep && !ready && (
               <mask id={mask} maskUnits="userSpaceOnUse" x="-50%" y="-50%" width="200%" height="200%">
                 <path
                   d={step.sweep.d}
                   stroke="#fff"
                   strokeWidth={step.sweep.width}
-                  data-trace={turn.get(index)}
+                  data-trace={position}
                 />
               </mask>
             )}
-            <path
-              d={step.d}
-              fill={step.solid ? "currentColor" : "none"}
+            <g
+              fill={step.solid ? "currentColor" : step.more ? "var(--color-night)" : "none"}
               stroke={step.solid ? "none" : "currentColor"}
               strokeWidth={step.width}
-              mask={step.sweep && `url(#${mask})`}
-              data-step={turn.get(index)}
-              className="tattoo-step"
-            />
+              mask={step.sweep && !ready ? `url(#${mask})` : undefined}
+              data-step={ready ? undefined : position}
+              className={ready ? undefined : "tattoo-step"}
+            >
+              {[step.d, ...(step.more ?? [])].map((d, piece) => (
+                <path key={piece} d={d} />
+              ))}
+            </g>
           </g>
         );
       })}

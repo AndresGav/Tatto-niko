@@ -128,13 +128,12 @@ const line = (d: string, width = 2.8): Step => ({ d, width });
 const back = Array.from({ length: 12 }, (_, i) => on(0.24 + (i / 11) * 0.74, 0));
 
 /** Ola que se enrosca, con una segunda línea que la acompaña por dentro. */
-const wave = (x: number, y: number, size: number, flip = 1): Step[] => {
+const wave = (x: number, y: number, size: number, flip = 1): Step => {
   const at = (points: Point[]) => curve(points.map(([a, b]) => [x + a * size * flip, y + b * size]));
-  return [
-    line(at([[-190, 34], [-110, 30], [-46, 4], [-14, -40], [34, -58], [72, -34], [70, 4], [38, 18], [16, -2], [26, -24], [44, -20]]), 2.8),
-    line(at([[-150, 48], [-84, 42], [-28, 16], [0, -24], [34, -40], [54, -24]]), 1.6),
-    line(at([[-96, 58], [-40, 40], [-8, 14]]), 1.6),
-  ];
+  const crest = at([[-190, 34], [-110, 30], [-46, 4], [-14, -40], [34, -58], [72, -34], [70, 4], [38, 18], [16, -2], [26, -24], [44, -20]]);
+  const inner = at([[-150, 48], [-84, 42], [-28, 16], [0, -24], [34, -40], [54, -24]]);
+  const short = at([[-96, 58], [-40, 40], [-8, 14]]);
+  return { d: crest + inner + short, width: 2.2, sweep: { d: crest, width: 76 * size } };
 };
 
 const tailRoot = on(1, -0.9);
@@ -146,9 +145,9 @@ export const koi = compose(
   "10 -30 630 460",
   {
     water: [
-      ...wave(236, 350, 0.95),
-      ...wave(420, 384, 0.72),
-      ...wave(420, 74, 0.8, -1),
+      wave(236, 350, 0.95),
+      wave(420, 384, 0.72),
+      wave(420, 74, 0.8, -1),
       { d: circle(330, 300, 4.5) + circle(346, 284, 2.6) + circle(326, 40, 4) + circle(340, 24, 2.4), solid: true, sweep: { d: "M330 300L346 284L326 40L340 24", width: 16 } },
     ],
     leftFin: fin(on(0.2, -0.86), { base: on(0.27, -0.94), from: -118, to: -50, bend: 24, rays: 7, length: (k) => 92 - 40 * k * k }),
@@ -191,7 +190,7 @@ export const koi = compose(
     ],
   },
   [
-    "body", "whiskers", "eyes", "head", "leftFin", "rightFin", "scales", "leftPelvic", "rightPelvic", "tail",
-    "stains", "dorsal", "crown", "water",
+    "scales", "leftPelvic", "rightPelvic", "tail", "stains", "dorsal", "crown", "water",
   ],
+  ["body", "whiskers", "eyes", "head", "leftFin", "rightFin"],
 );

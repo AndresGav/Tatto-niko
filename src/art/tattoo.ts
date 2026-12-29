@@ -2,6 +2,8 @@
 
 export type Step = {
   d: string;
+  /** Más piezas del mismo paso: cada una tapa a la anterior. */
+  more?: string[];
   width?: number;
   /** Tapa lo que queda detrás, para que las piezas se superpongan sin transparentarse. */
   opaque?: boolean;
@@ -21,6 +23,8 @@ export type Tattoo = {
   steps: Step[];
   /** Orden en que se tatúan, como índices de `steps`. */
   sequence: number[];
+  /** Cuántos pasos de `sequence` ya están entintados al abrir la página. */
+  ready: number;
 };
 
 export type Point = [number, number];
@@ -50,17 +54,20 @@ export const polar = ([x, y]: Point, deg: number, radius: number): Point => [
   y + Math.sin((deg * Math.PI) / 180) * radius,
 ];
 
-/** Junta las piezas por nombre. El orden de `pieces` es la profundidad y `turns`, el del tatuado. */
+/** Junta las piezas por nombre. El orden de `pieces` es la profundidad y `turns`, el del tatuado;
+    `ready` son las que ya vienen tatuadas. */
 export function compose(
   id: string,
   viewBox: string,
   pieces: Record<string, Step[]>,
   turns: string[],
+  ready: string[] = [],
 ): Tattoo {
   const steps: Step[] = [];
   const indexes: Record<string, number[]> = {};
   for (const [name, list] of Object.entries(pieces)) {
     indexes[name] = list.map((step) => steps.push(step) - 1);
   }
-  return { id, viewBox, steps, sequence: turns.flatMap((name) => indexes[name]) };
+  const order = (names: string[]) => names.flatMap((name) => indexes[name]);
+  return { id, viewBox, steps, sequence: order([...ready, ...turns]), ready: order(ready).length };
 }

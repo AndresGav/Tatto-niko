@@ -7,8 +7,14 @@ import sprite from "@/machine/machine.webp";
 import { createScene, type Scene, type Spot } from "@/machine/scene";
 import { TIP } from "@/machine/tip";
 
+/**
+ * El scroll marca hasta dónde llegar y la máquina avanza hacia ahí sin pasar de
+ * este ritmo, en segundos por tramo. Así se entiende aunque se deslice rápido.
+ */
+const PACE = { enter: 0.7, draw: 3.8, travel: 0.9, leave: 0.7 };
+
 /** Fracción del scroll de cada escena que se reserva al principio y al final. */
-const LEAD = 0.05;
+const LEAD = 0.1;
 const REST = 0.1;
 
 const clamp = (value: number) => Math.min(1, Math.max(0, value));
@@ -36,11 +42,14 @@ export function TattooStage({ children }: { children: ReactNode }) {
     const surface = canvas.current!;
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-    let scenes: { scene: Scene; start: number; end: number }[] = [];
+    let scenes: { scene: Scene; start: number; end: number; from: number; to: number }[] = [];
+    /** Tramos seguidos del recorrido, en píxeles de scroll. */
+    let legs: { from: number; to: number; seconds: number; spot: (t: number) => Spot }[] = [];
     let size = 0;
     let vw = 0;
     let vh = 0;
     let position = scrollY;
+    let speed = 0;
     let power = 0;
     let frame = 0;
     let last = 0;
@@ -63,49 +72,68 @@ export function TattooStage({ children }: { children: ReactNode }) {
       machine?.resize(size, Math.min(devicePixelRatio, 2));
       scenes = parts.map(({ element, scene }) => {
         const top = element.getBoundingClientRect().top + scrollY;
-        return { scene, start: top, end: top + element.offsetHeight - vh };
+        const end = top + element.offsetHeight - vh;
+        return { scene, start: top, end, from: mix(top, end, LEAD), to: mix(top, end, 1 - REST) };
+      });
+      const waiting: Spot =
+        vw < 768 ? { x: vw * 0.84, y: vh * 0.6, lift: 1 } : { x: vw * 0.44, y: vh * 0.65, lift: 1 };
+      const gone: Spot = { x: -size * 0.2, y: -size * 0.1, lift: 1 };
+      legs = [];
+      scenes.forEach(({ scene, from, to }, i) => {
+        const before = scenes[i - 1];
+        legs.push({
+          from: before?.to ?? 0,
+          to: from,
+          seconds: before ? PACE.travel : PACE.enter,
+          spot: (t) => between(before?.scene.spot(1) ?? waiting, scene.spot(0), t),
+        });
+        legs.push({ from, to, seconds: PACE.draw, spot: scene.spot });
+      });
+      const last = scenes[scenes.length - 1];
+      legs.push({
+        from: last.to,
+        to: last.end + vh * 0.5,
+        seconds: PACE.leave,
+        spot: (t) => between(last.scene.spot(1), gone, t),
       });
       wake();
     }
 
-    /** Dónde va la aguja para una posición de scroll. */
-    function locate(at: number): Spot | null {
-      const waiting: Spot =
-        vw < 768 ? { x: vw * 0.84, y: vh * 0.6, lift: 1 } : { x: vw * 0.44, y: vh * 0.65, lift: 1 };
-      for (let i = 0; i < scenes.length; i++) {
-        const { scene, start, end } = scenes[i];
-        const from = start + (end - start) * LEAD;
-        const to = end - (end - start) * REST;
-        if (at < from) {
-          if (i === 0) return between(waiting, scene.spot(0), clamp(at / from));
-          const previous = scenes[i - 1];
-          const left = previous.end - (previous.end - previous.start) * REST;
-          return between(previous.scene.spot(1), scene.spot(0), clamp((at - left) / (from - left)));
-        }
-        if (at <= to) return scene.spot((at - from) / (to - from));
+    /** Acerca `position` al scroll y devuelve el tramo en el que queda, si hay alguno. */
+    function advance(dt: number) {
+      const finish = legs[legs.length - 1].to;
+      if (position > finish) position = Math.max(finish, scrollY);
+      // Lo que ya salió de la pantalla se completa (o se deshace) sin esperar.
+      for (const { start, end } of scenes) {
+        if (scrollY > end + vh * 0.75) position = Math.max(position, end);
+        if (scrollY < start - vh * 0.75) position = Math.min(position, start);
       }
-      const { scene, start, end } = scenes[scenes.length - 1];
-      const t = (at - (end - (end - start) * REST)) / (vh * 0.7);
-      if (t >= 1) return null;
-      return between(scene.spot(1), { x: -size * 0.2, y: -size * 0.1, lift: 1 }, t);
+      const gap = scrollY - position;
+      const leg = legs.find(({ to }) => position < to || (position === to && gap < 0));
+      if (!leg || Math.abs(gap) < 0.5) {
+        position = scrollY;
+        speed = 0;
+      } else {
+        const limit = (leg.to - leg.from) / leg.seconds;
+        const wanted = Math.min(limit, Math.max(-limit, gap * 9));
+        speed = mix(speed, wanted, 1 - Math.exp(-dt * 12));
+        // Al cambiar de sentido la inercia no debe alejarla del destino.
+        const step = Math.sign(speed) === Math.sign(gap) ? Math.min(Math.abs(speed) * dt, Math.abs(gap)) : 0;
+        position += Math.sign(gap) * step;
+      }
+      return legs.find(({ to }) => position <= to);
     }
 
     function tick(now: number) {
       frame = 0;
       const dt = Math.min(0.05, (now - last) / 1000 || 0.016);
       last = now;
-      const gap = scrollY - position;
-      position = Math.abs(gap) < 0.5 ? scrollY : position + gap * (1 - Math.exp(-dt * 9));
+      const leg = advance(dt);
+      for (const { scene, from, to } of scenes) scene.ink(clamp((position - from) / (to - from)));
 
-      for (const { scene, start, end } of scenes) {
-        const from = start + (end - start) * LEAD;
-        const to = end - (end - start) * REST;
-        scene.ink(clamp((position - from) / (to - from)));
-      }
-
-      const spot = locate(position);
-      const moving = Math.abs(gap) > 0.5;
-      const working = moving && spot !== null && spot.lift < 0.5;
+      const spot = leg?.spot(clamp((position - leg.from) / (leg.to - leg.from)));
+      const moving = position !== scrollY;
+      const working = moving && spot !== undefined && spot.lift < 0.5;
       power = mix(power, working ? 1 : 0, 1 - Math.exp(-dt * 10));
       if (power < 0.01) power = 0;
 

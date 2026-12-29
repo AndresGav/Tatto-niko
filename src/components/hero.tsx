@@ -8,7 +8,7 @@ const word =
 /** Portada: el boceto está a la vista desde el principio y la máquina lo entinta. */
 export function Hero() {
   return (
-    <section data-scene className="relative h-[320svh] motion-reduce:h-svh">
+    <section data-scene className="relative h-[190svh] motion-reduce:h-svh">
       <div className="sticky top-0 h-svh overflow-hidden">
         <h1 className={`stencil-text ${word}`}>{site.name}</h1>
         <div aria-hidden="true" data-word className={`ink-text ${word}`}>

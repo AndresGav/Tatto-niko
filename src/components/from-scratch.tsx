@@ -4,7 +4,7 @@ import { TattooDrawing } from "./tattoo-drawing";
 /** Segunda escena: no hay boceto, la máquina dibuja desde cero. */
 export function FromScratch() {
   return (
-    <section data-scene className="relative h-[260svh] motion-reduce:h-auto">
+    <section data-scene className="relative h-[200svh] motion-reduce:h-auto">
       <div className="sticky top-0 flex h-svh flex-col justify-end gap-6 overflow-hidden px-5 pt-20 pb-8 md:grid md:grid-cols-[1.15fr_1fr] md:items-center md:gap-[5vw] md:px-[3vw] md:pt-14 md:pb-0">
         <TattooDrawing
           art={chrysanthemum}
