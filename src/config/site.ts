@@ -4,8 +4,8 @@ export const site = {
   title: "Niko · Estudio de tatuaje",
   description:
     "Estudio de tatuaje Niko. Diseños propios, plantilla a medida y citas personalizadas.",
-  /** Solo dígitos, con código de país. Ejemplo: "5215512345678". Vacío = formulario desactivado. */
-  whatsapp: "",
+  /** Solo dígitos, con código de país. */
+  whatsapp: "593963439908",
   /** URL completa. Vacío = no se muestra el enlace. */
   instagram: "",
   /** Vacío = no se muestra. */
