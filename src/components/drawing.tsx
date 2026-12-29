@@ -4,12 +4,10 @@ type Props = {
   art: Art;
   /** "stencil": solo línea. "ink": línea, negros sólidos y puntillismo. */
   variant: "stencil" | "ink";
-  /** Traza las líneas al cargar la página. */
-  draw?: boolean;
   className?: string;
 };
 
-export function Drawing({ art, variant, draw = false, className }: Props) {
+export function Drawing({ art, variant, className }: Props) {
   const ink = variant === "ink";
 
   const render = (shape: Shape, index: number) => {
@@ -22,9 +20,6 @@ export function Drawing({ art, variant, draw = false, className }: Props) {
         fill={ink && shape.solid ? "currentColor" : "none"}
         stroke={shape.inkOnly ? "none" : "currentColor"}
         strokeWidth={shape.fine ? 1.3 : 2.6}
-        pathLength={draw ? 1 : undefined}
-        className={draw ? "draw-line" : undefined}
-        style={draw ? { animationDelay: `${index * 70}ms` } : undefined}
       />
     );
   };

@@ -20,7 +20,7 @@ export function Inked({ art, className = "" }: { art: Art; className?: string })
           ink: { clipPath: "inset(0% 0% 0% 0%)" },
         }}
         transition={{ duration: 1.8, delay: 0.3, ease: [0.65, 0, 0.35, 1] }}
-        className="absolute inset-0 text-ink motion-reduce:[clip-path:none]!"
+        className="absolute inset-0 text-bone motion-reduce:[clip-path:none]!"
       >
         <Drawing art={art} variant="ink" className="size-full" />
       </motion.div>

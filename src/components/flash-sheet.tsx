@@ -10,11 +10,11 @@ export function FlashSheet() {
           Diseños listos para tatuar. Elige uno tal cual o úsalo como punto de partida para el tuyo.
         </p>
       </div>
-      <ul className="grid grid-cols-2 border-2 border-ink md:grid-cols-12 md:grid-rows-[24rem_26rem]">
+      <ul className="grid grid-cols-2 border border-bone/40 md:grid-cols-12 md:grid-rows-[24rem_26rem]">
         {flash.map(({ name, art, className }) => (
           <li
             key={name}
-            className={`flex flex-col p-4 outline-1 outline-ink md:p-6 ${className}`}
+            className={`flex flex-col p-4 outline-1 outline-bone/40 md:p-6 ${className}`}
           >
             <Inked art={art} className="h-56 md:h-auto md:min-h-0 md:flex-1" />
             <h3 className="mt-4 font-display text-2xl font-medium">{name}</h3>

@@ -42,21 +42,6 @@ const eye: Art = {
   ],
 };
 
-/** Se usa en la sección Proceso. */
-export const bloom: Art = {
-  viewBox: "-200 -200 400 400",
-  shapes: [
-    ...around(8, { d: "M0 -92C42 -112 44 -152 0 -188C-44 -152 -42 -112 0 -92Z" }),
-    ...around(8, { d: "M0 -104C20 -120 20 -144 0 -166C-20 -144 -20 -120 0 -104Z", solid: true }),
-    ...around(8, { d: "M0 -46C38 -64 38 -96 0 -122C-38 -96 -38 -64 0 -46Z" }, 22.5),
-    ...around(8, { d: ray(56, 104), fine: true }, 22.5),
-    ...around(12, { d: "M0 -22C15 -32 15 -44 0 -56C-15 -44 -15 -32 0 -22Z", solid: true }),
-    ...around(8, { d: circle(0, -172, 3), solid: true }, 22.5),
-    { d: circle(0, 0, 18) },
-    { d: circle(0, 0, 9), solid: true },
-  ],
-};
-
 const moon: Art = {
   viewBox: "-165 -205 330 410",
   shapes: [

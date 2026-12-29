@@ -23,7 +23,7 @@ export function Booking() {
   }
 
   return (
-    <section id="cita" className="bg-stencil px-5 py-24 text-paper md:px-[3vw] md:py-32">
+    <section id="cita" className="bg-coal px-5 py-24 md:px-[3vw] md:py-32">
       <div className="grid gap-12 md:grid-cols-2">
         <div>
           <h2 className="heading">Cuéntanos tu idea</h2>
@@ -56,7 +56,7 @@ export function Booking() {
             <button
               type="submit"
               disabled={!ready}
-              className="button bg-paper text-ink enabled:hover:bg-ink enabled:hover:text-paper disabled:cursor-not-allowed disabled:opacity-60"
+              className="button bg-blood text-bone enabled:hover:bg-bone enabled:hover:text-night disabled:cursor-not-allowed disabled:opacity-60"
             >
               Abrir WhatsApp
             </button>
