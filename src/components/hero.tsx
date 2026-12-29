@@ -1,5 +1,6 @@
 import { koi } from "@/art/koi";
 import { site } from "@/config/site";
+import { whatsappLink } from "@/config/whatsapp";
 import { TattooDrawing } from "./tattoo-drawing";
 
 const word =
@@ -24,7 +25,12 @@ export function Hero() {
           <p className="text-lg leading-snug text-balance md:text-xl">
             Estudio de tatuaje. Cada pieza empieza como una plantilla violeta y termina en tinta.
           </p>
-          <a href="#cita" className="button self-start bg-blood text-bone hover:bg-bone hover:text-night">
+          <a
+            href={whatsappLink()}
+            target="_blank"
+            rel="noopener"
+            className="button self-start bg-blood text-bone hover:bg-bone hover:text-night"
+          >
             Pedir cita
           </a>
         </div>
